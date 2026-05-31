@@ -39,14 +39,17 @@ EffectItemModel::EffectItemModel(const QList<QVariant> &effectData, std::unique_
 // static
 std::shared_ptr<EffectItemModel> EffectItemModel::construct(const QString &effectId, std::shared_ptr<AbstractTreeModel> stack, bool effectEnabled)
 {
-    Q_ASSERT(EffectsRepository::get()->exists(effectId));
-    QDomElement xml = EffectsRepository::get()->getXml(effectId);
+    const bool exists = EffectsRepository::get()->exists(effectId);
+    QDomElement xml;
+    if (exists) {
+        xml = EffectsRepository::get()->getXml(effectId);
+    }
 
     std::unique_ptr<Mlt::Properties> effect = EffectsRepository::get()->getEffect(effectId);
     effect->set("kdenlive_id", effectId.toUtf8().constData());
 
     QList<QVariant> data;
-    data << EffectsRepository::get()->getName(effectId) << effectId;
+    data << (exists ? EffectsRepository::get()->getName(effectId) : effectId) << effectId;
 
     std::shared_ptr<EffectItemModel> self(new EffectItemModel(data, std::move(effect), xml, effectId, stack, effectEnabled));
 
@@ -61,10 +64,12 @@ std::shared_ptr<EffectItemModel> EffectItemModel::construct(std::unique_ptr<Mlt:
     if (effectId.isEmpty()) {
         effectId = effect->get("mlt_service");
     }
-    Q_ASSERT(EffectsRepository::get()->exists(effectId));
+    const bool exists = EffectsRepository::get()->exists(effectId);
 
-    // Get the effect XML and add parameter values from the project file
-    QDomElement xml = EffectsRepository::get()->getXml(effectId);
+    QDomElement xml;
+    if (exists) {
+        xml = EffectsRepository::get()->getXml(effectId);
+    }
     QDomNodeList params = xml.elementsByTagName(QStringLiteral("parameter"));
     for (int i = 0; i < params.count(); ++i) {
         QDomElement currentParameter = params.item(i).toElement();

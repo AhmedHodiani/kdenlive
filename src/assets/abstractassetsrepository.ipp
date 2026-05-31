@@ -378,19 +378,19 @@ template <typename AssetType> bool AbstractAssetsRepository<AssetType>::isUnique
 
 template <typename AssetType> QString AbstractAssetsRepository<AssetType>::getName(const QString &assetId) const
 {
-    Q_ASSERT(m_assets.count(assetId) > 0);
+    if (m_assets.count(assetId) == 0) return assetId;
     return m_assets.at(assetId).name;
 }
 
 template <typename AssetType> QString AbstractAssetsRepository<AssetType>::getDescription(const QString &assetId) const
 {
-    Q_ASSERT(m_assets.count(assetId) > 0);
+    if (m_assets.count(assetId) == 0) return QString();
     return m_assets.at(assetId).description;
 }
 
 template <typename AssetType> int AbstractAssetsRepository<AssetType>::getVersion(const QString &assetId) const
 {
-    Q_ASSERT(m_assets.count(assetId) > 0);
+    if (m_assets.count(assetId) == 0) return 0;
     return m_assets.at(assetId).version;
 }
 
