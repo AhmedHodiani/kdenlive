@@ -255,9 +255,11 @@ QString EffectsRepository::assetPreferredListPath() const
 }
 std::unique_ptr<Mlt::Filter> EffectsRepository::getEffect(const QString &effectId) const
 {
-    Q_ASSERT(exists(effectId));
+    if (!exists(effectId)) {
+        qCWarning(KDENLIVE_LOG) << "Effect not found in repository, creating from raw id:" << effectId;
+        return std::make_unique<Mlt::Filter>(pCore->getProjectProfile(), effectId.toLatin1().constData(), nullptr);
+    }
     QString service_name = m_assets.at(effectId).mltId;
-    // We create the Mlt element from its name
     auto filter = std::make_unique<Mlt::Filter>(pCore->getProjectProfile(), service_name.toLatin1().constData(), nullptr);
     return filter;
 }

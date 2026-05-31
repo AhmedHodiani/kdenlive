@@ -368,3 +368,6 @@ endif()
 ecm_finalize_qml_module(kdenliveLib
     DESTINATION ${KDE_INSTALL_QMLDIR})
 
+## kdenlive-cpp-cli — headless CLI tool
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../cli ${CMAKE_BINARY_DIR}/cli)
+

@@ -1534,6 +1534,10 @@ void EffectStackModel::importEffects(const std::weak_ptr<Mlt::Service> &service,
                 builtin++;
             }
             const QString effectId = qstrdup(filter->get("kdenlive_id"));
+            if (!EffectsRepository::get()->exists(effectId)) {
+                qCWarning(KDENLIVE_LOG) << "Skipping unknown effect:" << effectId;
+                continue;
+            }
             if (m_ownerId.type == KdenliveObjectType::TimelineClip && EffectsRepository::get()->isUnique(effectId) && hasFilter(effectId)) {
                 pCore->displayMessage(i18n("Effect %1 cannot be added twice.", EffectsRepository::get()->getName(effectId)), ErrorMessage);
                 continue;
