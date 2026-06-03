@@ -69,6 +69,10 @@ public:
     /** @brief returns the bin clip name
      */
     const QString clipName() const;
+    /** @brief Sets a per-instance clip name that overrides the bin clip name */
+    void setName(const QString &n);
+    /** @brief Returns the per-instance name if set, empty otherwise */
+    const QString name() const;
     const QString clipTag() const;
     QSize getFrameSize() const;
     bool showKeyframes() const;
@@ -278,6 +282,9 @@ protected:
     std::shared_ptr<ClipSnapModel> m_clipMarkerModel;
     /** @brief This is the Id of the bin clip this clip corresponds to. */
     QString m_binClipId;
+
+    /** @brief Per-instance custom name, overrides bin clip name when set */
+    QString m_customName;
 
     /** @brief Whether this clip can be freely resized */
     bool m_endlessResize;

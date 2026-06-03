@@ -123,6 +123,11 @@ int ClipModel::construct(const std::shared_ptr<TimelineModel> &parent, const QSt
     }
     auto result = binClip->giveMasterAndGetTimelineProducer(id, producer, state, tid, playlist == 1);
     std::shared_ptr<ClipModel> clip(new ClipModel(parent, result.first, binClipId, id, state, speed));
+    if (producer->property_exists("kdenlive:customclipname")) {
+        QString customName = QString::fromUtf8(producer->get("kdenlive:customclipname"));
+        clip->m_customName = customName;
+        result.first->set("kdenlive:customclipname", customName.toUtf8().constData());
+    }
     if (warp_pitch) {
         result.first->parent().set("warp_pitch", 1);
     }
@@ -1278,6 +1283,12 @@ void ClipModel::setCurrentTrackId(int tid, bool finalMove)
         m_clipMarkerModel->deregisterSnapModel();
     }
     MoveableItem::setCurrentTrackId(tid, finalMove);
+    if (!m_customName.isEmpty() && tid > -1) {
+        Mlt::Producer *svc = service();
+        if (svc && svc->is_valid()) {
+            svc->set("kdenlive:customclipname", m_customName.toUtf8().constData());
+        }
+    }
     if (registerSnap) {
         if (auto ptr = m_parent.lock()) {
             m_clipMarkerModel->registerSnapModel(ptr->m_snaps, getPosition(), getIn(), getOut(), m_speed);
@@ -1388,6 +1399,9 @@ QDomElement ClipModel::toXml(QDomDocument &document)
     QDomElement container = document.createElement(QStringLiteral("clip"));
     container.setAttribute(QStringLiteral("binid"), m_binClipId);
     container.setAttribute(QStringLiteral("id"), m_id);
+    if (!m_customName.isEmpty()) {
+        container.setAttribute(QStringLiteral("customname"), m_customName);
+    }
     container.setAttribute(QStringLiteral("in"), getIn());
     container.setAttribute(QStringLiteral("out"), getOut());
     container.setAttribute(QStringLiteral("position"), getPosition());
@@ -1567,7 +1581,34 @@ int ClipModel::getMaxDuration() const
 
 const QString ClipModel::clipName() const
 {
+    if (!m_customName.isEmpty()) {
+        return m_customName;
+    }
     return pCore->projectItemModel()->getClipByBinID(m_binClipId)->clipName();
+}
+
+void ClipModel::setName(const QString &n)
+{
+    m_customName = n;
+    Mlt::Producer *svc = service();
+    if (svc && svc->is_valid()) {
+        if (n.isEmpty()) {
+            svc->set("kdenlive:customclipname", (char *)nullptr);
+        } else {
+            svc->set("kdenlive:customclipname", n.toUtf8().constData());
+        }
+    }
+    if (auto ptr = m_parent.lock()) {
+        if (m_currentTrackId != -1) {
+            QModelIndex ix = ptr->makeClipIndexFromID(m_id);
+            Q_EMIT ptr->dataChanged(ix, ix, QVector<int>{TimelineModel::NameRole, Qt::DisplayRole});
+        }
+    }
+}
+
+const QString ClipModel::name() const
+{
+    return m_customName;
 }
 
 const QString ClipModel::clipTag() const

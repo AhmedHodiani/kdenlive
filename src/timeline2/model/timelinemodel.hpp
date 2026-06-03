@@ -258,6 +258,8 @@ public:
     int getClipSubPlaylistIndex(int cid) const;
     /** @brief Returns the name of a timeline clip */
     const QString getClipName(int cid) const;
+    /** @brief Sets a per-instance custom name on a timeline clip */
+    Q_INVOKABLE void setClipName(int cid, const QString &name);
 
     /** @brief Returns the current speed of a clip */
     double getClipSpeed(int clipId) const;

@@ -983,6 +983,12 @@ bool constructTrackFromMelt(const std::shared_ptr<TimelineItemModel> &timeline, 
                 }
                 cid = ClipModel::construct(timeline, binId, clip, st, tid, originalDecimalPoint, enforceTopPlaylist ? 0 : playlist);
                 moveStatus = timeline->requestClipMove(cid, tid, position, true, true, false, true, undo, redo);
+                if (moveStatus == TimelineModel::MoveSuccess && cid > -1 && clip->property_exists("kdenlive:customclipname")) {
+                    const char *nm = clip->get("kdenlive:customclipname");
+                    if (nm && nm[0] != '\0') {
+                        timeline->setClipName(cid, QString::fromUtf8(nm));
+                    }
+                }
             } else {
                 qWarning() << "Really can't find bin clip" << binId << clip->get("id");
             }

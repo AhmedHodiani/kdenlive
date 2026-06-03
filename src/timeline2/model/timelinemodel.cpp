@@ -5820,6 +5820,12 @@ const QString TimelineModel::getClipName(int cid) const
     return m_allClips.at(cid)->clipName();
 }
 
+void TimelineModel::setClipName(int cid, const QString &name)
+{
+    Q_ASSERT(isClip(cid));
+    m_allClips.at(cid)->setName(name);
+}
+
 bool TimelineModel::clipIsValid(int cid) const
 {
     Q_ASSERT(isClip(cid));
