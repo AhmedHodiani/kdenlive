@@ -981,6 +981,9 @@ void ClipModel::refreshProducerFromBin(int trackId, PlaylistState::ClipState sta
     if (activeEffect > 0) {
         m_producer->set("kdenlive:activeeffect", activeEffect);
     }
+    if (!m_customName.isEmpty()) {
+        m_producer->set("kdenlive:customclipname", m_customName.toUtf8().constData());
+    }
     m_endlessResize = !binClip->hasLimitedDuration();
 }
 
@@ -1283,12 +1286,6 @@ void ClipModel::setCurrentTrackId(int tid, bool finalMove)
         m_clipMarkerModel->deregisterSnapModel();
     }
     MoveableItem::setCurrentTrackId(tid, finalMove);
-    if (!m_customName.isEmpty() && tid > -1) {
-        Mlt::Producer *svc = service();
-        if (svc && svc->is_valid()) {
-            svc->set("kdenlive:customclipname", m_customName.toUtf8().constData());
-        }
-    }
     if (registerSnap) {
         if (auto ptr = m_parent.lock()) {
             m_clipMarkerModel->registerSnapModel(ptr->m_snaps, getPosition(), getIn(), getOut(), m_speed);
@@ -1300,6 +1297,12 @@ void ClipModel::setCurrentTrackId(int tid, bool finalMove)
             refreshProducerFromBin(m_currentTrackId);
         }
         m_lastTrackId = m_currentTrackId;
+    }
+    if (!m_customName.isEmpty() && tid > -1) {
+        Mlt::Producer *svc = service();
+        if (svc && svc->is_valid()) {
+            svc->set("kdenlive:customclipname", m_customName.toUtf8().constData());
+        }
     }
 }
 
